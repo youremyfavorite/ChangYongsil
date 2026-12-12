@@ -1,0 +1,8 @@
+name: tuya-ir-command.v1
+components:
+  - id: main
+    capabilities:
+      - id: momentary
+        version: 1
+    categories:
+      - name: RemoteController

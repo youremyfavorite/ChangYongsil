@@ -1,0 +1,6 @@
+# Tuya exports contain local keys, cloud tokens and account identifiers
+tuya-local/
+tuyacreds.json
+tuyadevices.json
+snapshot.json
+.DS_Store
