@@ -3,6 +3,7 @@
 - 기준일: 2026-12-13
 - 기준 스펙: [`tuya_ir_smartthings_edge_driver_spec_review.md`](../tuya_ir_smartthings_edge_driver_spec_review.md) v0.1
 - 작업 이력: [`WORK_LOG.md`](WORK_LOG.md) · 실측 근거: [`SPEC_GAPS.md`](../SPEC_GAPS.md)
+- 설계 문서: [`REPO_DESIGN.md`](REPO_DESIGN.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`FEATURES.md`](FEATURES.md)
 
 ## 1. 요약
 
