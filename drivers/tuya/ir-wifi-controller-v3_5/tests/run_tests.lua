@@ -210,13 +210,37 @@ test("command_store: rename command", function()
   eq(store.rename_command(d, r.id, "명령 2", "명령 2"), true)
 end)
 
-test("fixed keys map components and names", function()
+test("fixed keys map transmit controls and names", function()
   local fixed = require "fixed_keys"
-  eq(#fixed, 4)
-  eq(fixed.by_learn_component.learnPower.name, "전원")
-  eq(fixed.by_component.volumeUp.name, "볼륨 +")
-  eq(fixed.by_component.volumeDown.name, "볼륨 -")
-  eq(fixed.by_name["음소거"].id, "mute")
+  eq(#fixed, 12)
+  eq(#fixed.names, 12)
+  eq(fixed.by_button.power.name, "전원")
+  eq(fixed.by_button.mute.name, "음소거")
+  eq(fixed.by_channel.up.name, "볼륨 +")
+  eq(fixed.by_channel.down.name, "볼륨 -")
+  eq(fixed.by_keypad.UP.name, "위")
+  eq(fixed.by_keypad.SELECT.name, "확인")
+  eq(fixed.by_keypad.MENU.name, "메뉴")
+  -- every key has exactly one transmit control
+  for _, k in ipairs(fixed) do
+    local n = (k.button and 1 or 0) + (k.channel and 1 or 0) + (k.keypad and 1 or 0)
+    eq(n, 1, k.id)
+  end
+  -- keyCodes must be valid keypadInput.sendKey values
+  local valid = { UP = 1, DOWN = 1, LEFT = 1, RIGHT = 1, SELECT = 1, BACK = 1, EXIT = 1,
+                  MENU = 1, SETTINGS = 1, HOME = 1 }
+  for code in pairs(fixed.by_keypad) do assert(valid[code], code) end
+end)
+
+test("fixed keys: learned keypad codes and custom names", function()
+  local fixed = require "fixed_keys"
+  local names = { "명령 1", "확인", "전원", "위", "입력 전환", "볼륨 +" }
+  local codes = fixed.learned_keypad_codes(names)
+  eq(table.concat(codes, ","), "UP,SELECT")         -- table order, only learned keys
+  eq(#fixed.learned_keypad_codes({}), 0)
+  eq(table.concat(fixed.custom_names(names), ","), "명령 1,입력 전환")
+  assert(fixed.is_fixed_name("홈"))
+  assert(not fixed.is_fixed_name("명령 1"))
 end)
 
 test("command_store: v1 migration keeps legacy commands", function()

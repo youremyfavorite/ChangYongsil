@@ -9,37 +9,16 @@ components:
         version: 1
     categories:
       - name: RemoteController
-  - id: learnPower
-    label: "학습: 전원"
+  - id: learnKey
+    label: "고정 키 학습"
     capabilities:
-      - id: momentary
-        version: 1
-    categories:
-      - name: RemoteController
-  - id: learnVolumeUp
-    label: "학습: 볼륨 +"
-    capabilities:
-      - id: momentary
-        version: 1
-    categories:
-      - name: RemoteController
-  - id: learnVolumeDown
-    label: "학습: 볼륨 -"
-    capabilities:
-      - id: momentary
-        version: 1
-    categories:
-      - name: RemoteController
-  - id: learnMute
-    label: "학습: 음소거"
-    capabilities:
-      - id: momentary
+      - id: mode
         version: 1
     categories:
       - name: RemoteController
 metadata:
   mnmn: SmartThingsCommunity
-  vid: 5e76be2a-6a24-3b2a-8557-752b9538e514
+  vid: ec4f5f36-8b2b-36ce-a738-e796604ae20a
 preferences:
   - title: "Controller IP address"
     name: ipAddress
@@ -90,10 +69,3 @@ preferences:
     definition:
       stringType: text
       default: ""
-  - title: "UI 시험 기기"
-    name: uiTest
-    description: "켜면 UI 시험용 기기를 만듭니다(신호를 보내지 않음). 시험이 끝나면 그 기기를 삭제하세요."
-    required: false
-    preferenceType: boolean
-    definition:
-      default: false

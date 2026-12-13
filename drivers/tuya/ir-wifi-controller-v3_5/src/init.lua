@@ -4,13 +4,15 @@
 --   * Hub device (type LAN, profile tuya-ir-controller.v1)
 --       main.switch  : "학습" - IR learning mode (on = waiting for a remote button press)
 --       main.refresh : reconnect / heartbeat
---       learn<Key>.momentary : fixed learn buttons (전원, 볼륨 +, 볼륨 -, 음소거), see fixed_keys.lua
+--       learnKey.mode : "고정 키 학습" - pick a fixed key to learn it at once (fixed_keys.lua)
 --       preferences  : IP address, TCP port, Tuya Device ID, Local Key,
 --                      learnRemote / learnCommand (where the next learned code goes)
 --   * One child device per remote / target appliance (type EDGE_CHILD, profile tuya-ir-remote.v1)
---       main.mode    : command list; selecting a command transmits it
---       <key>.momentary : fixed transmit buttons for the fixed keys
---       preferences  : renameFrom/renameTo (rename a command), deleteCommand
+--       main.mode          : command list; selecting a command transmits it
+--       keypad.keypadInput : D-pad + back/home/menu (only learned keys are enabled)
+--       power/mute.momentary, volume.tvChannel (+/-) : other fixed keys
+--       editTarget.mode + editName.<ns>.irTextInput : pick a custom command, type a new name
+--       preferences        : renameFrom/renameTo (rename a command), deleteCommand
 --     Rename the child to rename the remote; delete it to delete the remote and its commands.
 --   * Legacy v1 children (profile tuya-ir-command.v1, one per command, momentary.push)
 --     keep working until deleted.
@@ -23,20 +25,29 @@ local Connection = require "tuya_connection"
 local ir = require "ir_handler"
 local store = require "command_store"
 local fixed = require "fixed_keys"
-local ui_test = require "ui_test"
 
+local DRIVER_VERSION = "1.1.0"
 local HEARTBEAT_INTERVAL = 10
 local LEARN_TIMEOUT = 30
 local RECONNECT_DELAYS = { 5, 10, 30, 60, 120 }
 local DEFAULT_REMOTE_NAME = "기본 리모컨"
 local IDLE_MODE = "대기"
+local NO_CUSTOM = "명령 없음"
+local TEXT_CAP_ID = "winterschool45697.irTextInput" -- custom capability (textField), see presentation/
+
+local ok_text_cap, text_cap = pcall(function() return capabilities[TEXT_CAP_ID] end)
+if not ok_text_cap then
+  log.warn("custom capability " .. TEXT_CAP_ID .. " unavailable: " .. tostring(text_cap))
+  text_cap = nil
+end
 
 local F_CONN = "tuya_conn"
 local F_HEARTBEAT = "tuya_heartbeat_timer"
 local F_RECONNECT = "tuya_reconnect_timer"
 local F_RECONNECT_ATTEMPT = "tuya_reconnect_attempt"
 local F_LEARN_TIMER = "tuya_learn_timer"
-local F_LEARN_NAME = "tuya_learn_name" -- command name forced by a fixed learn button
+local F_LEARN_NAME = "tuya_learn_name" -- command name forced by a fixed learn key
+local F_EDIT_TARGET = "tuya_edit_target" -- remote child: command picked in "편집할 명령"
 
 math.randomseed(os.time())
 
@@ -200,11 +211,36 @@ local function find_child(driver, parent, key)
   return nil
 end
 
---- Push the remote's command names into the child's command list.
+local HIDDEN = { visibility = { displayed = false } }
+
+local function emit_on(device, component, event)
+  local comp = device.profile.components[component]
+  if comp then device:emit_component_event(comp, event) end
+end
+
+--- Push the remote's commands into the child: the command list, the enabled
+-- D-pad keys, and the rename picker (custom commands only).
 local function publish_commands(parent, child)
   local names = store.command_names(parent, child.parent_assigned_child_key)
-  child:emit_event(capabilities.mode.supportedModes(names, { visibility = { displayed = false } }))
+  child:emit_event(capabilities.mode.supportedModes(names, HIDDEN))
+  emit_on(child, "keypad", capabilities.keypadInput.supportedKeyCodes(fixed.learned_keypad_codes(names), HIDDEN))
+
+  local custom = fixed.custom_names(names)
+  if #custom == 0 then custom = { NO_CUSTOM } end
+  local selected = child:get_field(F_EDIT_TARGET)
+  local valid = false
+  for _, n in ipairs(custom) do if n == selected then valid = true end end
+  if not valid then
+    selected = custom[1]
+    child:set_field(F_EDIT_TARGET, selected, { persist = true })
+  end
+  emit_on(child, "editTarget", capabilities.mode.supportedModes(custom, HIDDEN))
+  emit_on(child, "editTarget", capabilities.mode.mode(selected, HIDDEN))
   return names
+end
+
+local function set_learn_key_state(device, value)
+  emit_on(device, "learnKey", capabilities.mode.mode(value or IDLE_MODE))
 end
 
 ----------------------------------------------------------------------------
@@ -261,6 +297,7 @@ local function finish_learning(driver, device, code, reason)
   local conn = device:get_field(F_CONN)
   if conn then conn:send_dps(ir.study_exit_dps()) end
   device:emit_event(capabilities.switch.switch.off())
+  set_learn_key_state(device, nil)
 
   if not code then
     device:set_field(F_LEARN_NAME, nil)
@@ -272,7 +309,7 @@ local function finish_learning(driver, device, code, reason)
   device:set_field(F_LEARN_NAME, nil)
 end
 
---- fixed_name: command name forced by a fixed learn button (nil = preferences / auto)
+--- fixed_name: command name forced by the fixed key list (nil = preferences / auto)
 local function start_learning(driver, device, fixed_name)
   if is_learning(device) then
     log.warn(string.format("[%s] already learning; finish or cancel it first", device.label))
@@ -282,6 +319,7 @@ local function start_learning(driver, device, fixed_name)
   if not conn then
     log.warn(string.format("[%s] cannot start learning: %s", device.label, tostring(err)))
     device:emit_event(capabilities.switch.switch.off())
+    set_learn_key_state(device, nil)
     return
   end
   -- Send "study" only. Verified on the wnykq hub (2026-12-13, Mac probe R1-R4):
@@ -292,6 +330,7 @@ local function start_learning(driver, device, fixed_name)
   if not ok then
     log.warn(string.format("[%s] study command failed: %s", device.label, tostring(serr)))
     device:emit_event(capabilities.switch.switch.off())
+    set_learn_key_state(device, nil)
     return
   end
   local t = device.thread:call_with_delay(LEARN_TIMEOUT, function()
@@ -300,6 +339,7 @@ local function start_learning(driver, device, fixed_name)
   device:set_field(F_LEARN_TIMER, t)
   device:set_field(F_LEARN_NAME, fixed_name)
   device:emit_event(capabilities.switch.switch.on())
+  set_learn_key_state(device, fixed_name)
   local prefs = device.preferences or {}
   log.info(string.format("[%s] learning mode on for %ds -> '%s' / '%s': press a remote button",
     device.label, LEARN_TIMEOUT,
@@ -397,13 +437,44 @@ local function transmit(driver, child, parent, cmd)
   return true
 end
 
--- Remote child: pick a command from the list.
+--- Send the command stored under a fixed key's name.
+local function transmit_fixed(driver, device, key)
+  if not key then return end
+  local parent = device:get_parent_device()
+  if not parent then return end
+  local cmd = store.find_command(parent, device.parent_assigned_child_key, key.name)
+  if not cmd then
+    log.warn(string.format("[%s] '%s' is not learned yet: pick '%s' in the controller's 고정 키 학습 list",
+      device.label, key.name, key.name))
+    return
+  end
+  transmit(driver, device, parent, cmd)
+end
+
 local function handle_set_mode(driver, device, command)
-  if ui_test.is_ui_test(device) then return ui_test.on_set_mode(device, command) end
+  local component = command.component or "main"
+  local name = command.args and command.args.mode
+
+  -- controller: "고정 키 학습" list
+  if not is_child(device) then
+    if component ~= "learnKey" then return end
+    local key = fixed.by_name[name]
+    if key then start_learning(driver, device, key.name) else set_learn_key_state(device, nil) end
+    return
+  end
+
   if not is_remote_child(device) then return end
   local parent = device:get_parent_device()
   if not parent then return end
-  local name = command.args and command.args.mode
+
+  -- remote: pick the command to rename (no transmit)
+  if component == "editTarget" then
+    if name and name ~= NO_CUSTOM then device:set_field(F_EDIT_TARGET, name, { persist = true }) end
+    publish_commands(parent, device)
+    return
+  end
+
+  -- remote: command list -> transmit
   local cmd = store.find_command(parent, device.parent_assigned_child_key, name)
   if not cmd then
     log.warn(string.format("[%s] unknown command '%s'", device.label, tostring(name)))
@@ -416,40 +487,63 @@ local function handle_set_mode(driver, device, command)
 end
 
 local function handle_push(driver, device, command)
+  if not is_child(device) then return end
   local component = command and command.component or "main"
 
-  -- hub device: fixed learn buttons
-  if not is_child(device) then
-    local key = fixed.by_learn_component[component]
-    if key then start_learning(driver, device, key.name) end
-    return
-  end
-
-  if ui_test.is_ui_test(device) then return ui_test.on_push(device, command) end
-  local parent = device:get_parent_device()
-  if not parent then return end
-
-  -- remote child: fixed transmit buttons
   if is_remote_child(device) then
-    local key = fixed.by_component[component]
-    if not key then return end
-    local cmd = store.find_command(parent, device.parent_assigned_child_key, key.name)
-    if not cmd then
-      log.warn(string.format("[%s] '%s' is not learned yet: press '학습: %s' on the controller",
-        device.label, key.name, key.name))
-      return
-    end
-    transmit(driver, device, parent, cmd)
-    return
+    return transmit_fixed(driver, device, fixed.by_button[component])
   end
 
   -- legacy v1 child (one device per command)
+  local parent = device:get_parent_device()
+  if not parent then return end
   local cmd = store.get(parent, device.parent_assigned_child_key)
   if not cmd then
     log.warn(string.format("[%s] no stored IR code for %s", device.label, device.parent_assigned_child_key))
     return
   end
   transmit(driver, device, parent, cmd)
+end
+
+local function handle_send_key(driver, device, command)
+  if not is_remote_child(device) then return end
+  transmit_fixed(driver, device, fixed.by_keypad[command.args and command.args.keyCode])
+end
+
+local function handle_channel(direction)
+  return function(driver, device)
+    if not is_remote_child(device) then return end
+    transmit_fixed(driver, device, fixed.by_channel[direction])
+  end
+end
+
+--- Check a rename of a custom command; fixed-key commands keep their names.
+local function rename_allowed(from, to)
+  if fixed.is_fixed_name(from) then return nil, "fixed key commands cannot be renamed" end
+  if fixed.is_fixed_name(to) then return nil, "'" .. to .. "' is reserved for a fixed key" end
+  return true
+end
+
+-- Remote: "새 이름" text field renames the command picked in "편집할 명령".
+local function handle_set_text(driver, device, command)
+  if not is_remote_child(device) then return end
+  local parent = device:get_parent_device()
+  if not parent then return end
+  local from = device:get_field(F_EDIT_TARGET)
+  local to = store.normalize_name(command.args and command.args.value)
+  if from and to and from ~= NO_CUSTOM then
+    local ok, err = rename_allowed(from, to)
+    if ok then ok, err = store.rename_command(parent, device.parent_assigned_child_key, from, to) end
+    if ok then
+      device:set_field(F_EDIT_TARGET, to, { persist = true })
+      log.info(string.format("[%s] renamed command '%s' -> '%s'", device.label, from, to))
+    else
+      log.warn(string.format("[%s] rename '%s' -> '%s' failed: %s", device.label, from, tostring(to), err))
+    end
+  end
+  publish_commands(parent, device)
+  -- an attribute cannot be empty: a single space clears the field
+  if text_cap then emit_on(device, "editName", text_cap.text(" ", { state_change = true })) end
 end
 
 ----------------------------------------------------------------------------
@@ -460,18 +554,14 @@ local function child_init(driver, device)
   local parent = device:get_parent_device()
   if not parent then return end
   local conn = parent:get_field(F_CONN)
-  if ui_test.is_ui_test(device) then
-    local names = {}
-    local remote = store.list_remotes(parent)[1]
-    if remote then names = store.command_names(parent, remote.id) end
-    return ui_test.init(device, names)
-  end
   if conn and conn.connected then device:online() else device:offline() end
   if is_remote_child(device) then
     publish_commands(parent, device)
     if device:get_latest_state("main", capabilities.mode.ID, capabilities.mode.mode.NAME) == nil then
       device:emit_event(capabilities.mode.mode(IDLE_MODE))
     end
+    if text_cap then emit_on(device, "editName", text_cap.text(" ", HIDDEN)) end
+    emit_on(device, "volume", capabilities.tvChannel.tvChannel(" ", HIDDEN))
   elseif not store.get(parent, device.parent_assigned_child_key) then
     log.warn(string.format("[%s] has no stored IR code; delete it and re-learn", device.label))
   end
@@ -486,6 +576,8 @@ local function device_init(driver, device)
   if is_child(device) then return child_init(driver, device) end
   device:set_field(F_LEARN_TIMER, nil)
   device:emit_event(capabilities.switch.switch.off())
+  emit_on(device, "learnKey", capabilities.mode.supportedModes(fixed.names, HIDDEN))
+  set_learn_key_state(device, nil)
   connect(driver, device)
 end
 
@@ -500,7 +592,8 @@ local function child_info_changed(driver, device, args)
   local prefs = device.preferences or {}
   local from, to = store.normalize_name(prefs.renameFrom), store.normalize_name(prefs.renameTo)
   if from and to and (from ~= store.normalize_name(old.renameFrom) or to ~= store.normalize_name(old.renameTo)) then
-    local ok, rerr = store.rename_command(parent, device.parent_assigned_child_key, from, to)
+    local ok, rerr = rename_allowed(from, to)
+    if ok then ok, rerr = store.rename_command(parent, device.parent_assigned_child_key, from, to) end
     if ok then
       log.info(string.format("[%s] renamed command '%s' -> '%s'", device.label, from, to))
     else
@@ -531,16 +624,13 @@ local function device_info_changed(driver, device, event, args)
     device:set_field(F_RECONNECT_ATTEMPT, 0)
     connect(driver, device)
   end
-  if new.uiTest and not old.uiTest then ui_test.create(driver, device) end
 end
 
 local function device_removed(driver, device)
   if is_child(device) then
     local parent = device:get_parent_device()
     if not parent then return end
-    if ui_test.is_ui_test(device) then
-      log.info("UI test device removed")
-    elseif is_remote_child(device) then
+    if is_remote_child(device) then
       store.delete_remote(parent, device.parent_assigned_child_key)
       log.info(string.format("[%s] remote and its commands deleted", device.label))
     else
@@ -599,25 +689,17 @@ local driver = Driver("tuya-ir-wifi-controller", {
       [capabilities.momentary.commands.push.NAME] = handle_push,
     },
     [capabilities.keypadInput.ID] = {
-      [capabilities.keypadInput.commands.sendKey.NAME] = function(_, device, command)
-        ui_test.on_send_key(device, command)
-      end,
+      [capabilities.keypadInput.commands.sendKey.NAME] = handle_send_key,
     },
     [capabilities.tvChannel.ID] = {
-      [capabilities.tvChannel.commands.channelUp.NAME] = function(_, device, command)
-        ui_test.on_channel(device, command)
-      end,
-      [capabilities.tvChannel.commands.channelDown.NAME] = function(_, device, command)
-        ui_test.on_channel(device, command)
-      end,
+      [capabilities.tvChannel.commands.channelUp.NAME] = handle_channel("up"),
+      [capabilities.tvChannel.commands.channelDown.NAME] = handle_channel("down"),
     },
-    [ui_test.TEXT_CAP_ID] = {
-      setText = function(_, device, command) ui_test.on_set_text(device, command) end,
-    },
-    [ui_test.VOLUME_CAP_ID] = {
-      setStep = function(_, device, command) ui_test.on_set_step(device, command) end,
+    [TEXT_CAP_ID] = {
+      setText = handle_set_text,
     },
   },
 })
 
+log.info("Tuya Smart IR driver v" .. DRIVER_VERSION)
 driver:run()

@@ -1,5 +1,4 @@
 {
- "type": "profile",
  "dashboard": {
   "states": [
    {
@@ -39,58 +38,6 @@
    ]
   },
   {
-   "component": "learnPower",
-   "capability": "momentary",
-   "version": 1,
-   "values": [],
-   "patch": [
-    {
-     "op": "replace",
-     "path": "/0/label",
-     "value": "학습: 전원"
-    }
-   ]
-  },
-  {
-   "component": "learnVolumeUp",
-   "capability": "momentary",
-   "version": 1,
-   "values": [],
-   "patch": [
-    {
-     "op": "replace",
-     "path": "/0/label",
-     "value": "학습: 볼륨 +"
-    }
-   ]
-  },
-  {
-   "component": "learnVolumeDown",
-   "capability": "momentary",
-   "version": 1,
-   "values": [],
-   "patch": [
-    {
-     "op": "replace",
-     "path": "/0/label",
-     "value": "학습: 볼륨 -"
-    }
-   ]
-  },
-  {
-   "component": "learnMute",
-   "capability": "momentary",
-   "version": 1,
-   "values": [],
-   "patch": [
-    {
-     "op": "replace",
-     "path": "/0/label",
-     "value": "학습: 음소거"
-    }
-   ]
-  },
-  {
    "component": "main",
    "capability": "refresh",
    "version": 1,
@@ -102,6 +49,19 @@
      "value": "다시 연결"
     }
    ]
+  },
+  {
+   "component": "learnKey",
+   "capability": "mode",
+   "version": 1,
+   "values": [],
+   "patch": [
+    {
+     "op": "replace",
+     "path": "/0/label",
+     "value": "고정 키 학습"
+    }
+   ]
   }
  ],
  "automation": {
@@ -111,13 +71,15 @@
     "capability": "switch",
     "version": 1,
     "values": [],
-    "patch": [
-     {
-      "op": "replace",
-      "path": "/0/label",
-      "value": "학습"
-     }
-    ],
+    "patch": [],
+    "exclusion": []
+   },
+   {
+    "component": "learnKey",
+    "capability": "mode",
+    "version": 1,
+    "values": [],
+    "patch": [],
     "exclusion": []
    }
   ],
@@ -135,7 +97,22 @@
      }
     ],
     "exclusion": []
+   },
+   {
+    "component": "main",
+    "capability": "refresh",
+    "version": 1,
+    "values": [],
+    "patch": [
+     {
+      "op": "replace",
+      "path": "/0/label",
+      "value": "다시 연결"
+     }
+    ],
+    "exclusion": []
    }
   ]
- }
+ },
+ "type": "profile"
 }

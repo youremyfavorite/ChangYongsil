@@ -7,6 +7,13 @@ components:
         version: 1
     categories:
       - name: RemoteController
+  - id: keypad
+    label: "방향키"
+    capabilities:
+      - id: keypadInput
+        version: 1
+    categories:
+      - name: RemoteController
   - id: power
     label: "전원"
     capabilities:
@@ -14,17 +21,10 @@ components:
         version: 1
     categories:
       - name: RemoteController
-  - id: volumeUp
-    label: "볼륨 +"
+  - id: volume
+    label: "볼륨"
     capabilities:
-      - id: momentary
-        version: 1
-    categories:
-      - name: RemoteController
-  - id: volumeDown
-    label: "볼륨 -"
-    capabilities:
-      - id: momentary
+      - id: tvChannel
         version: 1
     categories:
       - name: RemoteController
@@ -35,9 +35,23 @@ components:
         version: 1
     categories:
       - name: RemoteController
+  - id: editTarget
+    label: "편집할 명령"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: editName
+    label: "새 이름"
+    capabilities:
+      - id: winterschool45697.irTextInput
+        version: 1
+    categories:
+      - name: RemoteController
 metadata:
   mnmn: SmartThingsCommunity
-  vid: 5e4f067b-17e6-322d-b1f7-25ec60396e34
+  vid: e33f81a4-4745-3f1f-9e26-5dfa15d5928e
 preferences:
   - title: "이름 바꿀 명령"
     name: renameFrom

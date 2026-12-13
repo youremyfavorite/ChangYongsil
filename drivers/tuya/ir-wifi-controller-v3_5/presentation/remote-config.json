@@ -1,5 +1,4 @@
 {
- "type": "profile",
  "dashboard": {
   "states": [
    {
@@ -12,10 +11,45 @@
     "composite": false
    }
   ],
-  "actions": [],
+  "actions": [
+   {
+    "component": "main",
+    "capability": "mode",
+    "version": 1,
+    "idx": 0,
+    "group": "main",
+    "inline": null
+   }
+  ],
   "basicPlus": []
  },
  "detailView": [
+  {
+   "component": "main",
+   "capability": "mode",
+   "version": 1,
+   "values": [],
+   "patch": [
+    {
+     "op": "replace",
+     "path": "/0/label",
+     "value": "명령"
+    }
+   ]
+  },
+  {
+   "component": "keypad",
+   "capability": "keypadInput",
+   "version": 1,
+   "values": [],
+   "patch": [
+    {
+     "op": "replace",
+     "path": "/0/label",
+     "value": "방향키"
+    }
+   ]
+  },
   {
    "component": "power",
    "capability": "momentary",
@@ -30,28 +64,15 @@
    ]
   },
   {
-   "component": "volumeUp",
-   "capability": "momentary",
+   "component": "volume",
+   "capability": "tvChannel",
    "version": 1,
    "values": [],
    "patch": [
     {
      "op": "replace",
      "path": "/0/label",
-     "value": "볼륨 +"
-    }
-   ]
-  },
-  {
-   "component": "volumeDown",
-   "capability": "momentary",
-   "version": 1,
-   "values": [],
-   "patch": [
-    {
-     "op": "replace",
-     "path": "/0/label",
-     "value": "볼륨 -"
+     "value": "볼륨"
     }
    ]
   },
@@ -69,7 +90,7 @@
    ]
   },
   {
-   "component": "main",
+   "component": "editTarget",
    "capability": "mode",
    "version": 1,
    "values": [],
@@ -77,13 +98,67 @@
     {
      "op": "replace",
      "path": "/0/label",
-     "value": "명령"
+     "value": "편집할 명령"
+    }
+   ]
+  },
+  {
+   "component": "editName",
+   "capability": "winterschool45697.irTextInput",
+   "version": 1,
+   "values": [],
+   "patch": [
+    {
+     "op": "replace",
+     "path": "/0/label",
+     "value": "새 이름"
     }
    ]
   }
  ],
  "automation": {
-  "conditions": [],
+  "conditions": [
+   {
+    "component": "main",
+    "capability": "mode",
+    "version": 1,
+    "values": [],
+    "patch": [],
+    "exclusion": []
+   },
+   {
+    "component": "keypad",
+    "capability": "keypadInput",
+    "version": 1,
+    "values": [],
+    "patch": [],
+    "exclusion": []
+   },
+   {
+    "component": "volume",
+    "capability": "tvChannel",
+    "version": 1,
+    "values": [],
+    "patch": [],
+    "exclusion": []
+   },
+   {
+    "component": "editTarget",
+    "capability": "mode",
+    "version": 1,
+    "values": [],
+    "patch": [],
+    "exclusion": []
+   },
+   {
+    "component": "editName",
+    "capability": "winterschool45697.irTextInput",
+    "version": 1,
+    "values": [],
+    "patch": [],
+    "exclusion": []
+   }
+  ],
   "actions": [
    {
     "component": "main",
@@ -114,29 +189,15 @@
     "exclusion": []
    },
    {
-    "component": "volumeUp",
-    "capability": "momentary",
+    "component": "volume",
+    "capability": "tvChannel",
     "version": 1,
     "values": [],
     "patch": [
      {
       "op": "replace",
       "path": "/0/label",
-      "value": "볼륨 +"
-     }
-    ],
-    "exclusion": []
-   },
-   {
-    "component": "volumeDown",
-    "capability": "momentary",
-    "version": 1,
-    "values": [],
-    "patch": [
-     {
-      "op": "replace",
-      "path": "/0/label",
-      "value": "볼륨 -"
+      "value": "볼륨"
      }
     ],
     "exclusion": []
@@ -156,5 +217,6 @@
     "exclusion": []
    }
   ]
- }
+ },
+ "type": "profile"
 }
