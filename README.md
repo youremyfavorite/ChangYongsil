@@ -11,6 +11,7 @@ Chang Yŏngsil: 스마트홈 관련 드라이버와 유틸리티 모음입니다
 
 ## 문서
 - [레포 설계](docs/REPO_DESIGN.md): 디렉터리 구조, 규칙, 개발 흐름, 구조 개선 제안
+- [작업 인수인계](docs/HANDOFF.md): 새 PC 준비, SmartThings 자원, 현재 상태, 남은 일
 - 드라이버 문서는 각 드라이버의 `docs/`에 있습니다.
 
 ## 보안
