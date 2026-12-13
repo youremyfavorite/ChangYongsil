@@ -1,0 +1,6 @@
+name: "Tuya Smart IR (LAN 3.5)"
+packageKey: "tuya-ir-wifi-controller"
+permissions:
+  lan: {}
+  discovery: {}
+description: "Local LAN driver for the Tuya Smart IR hub (category wnykq, protocol 3.5). Learns IR codes on the hub and exposes each learned code as a child device with a push button."
