@@ -1,8 +1,9 @@
 -- Live test of the driver's Lua protocol stack against the real controller,
--- using LuaSocket instead of cosock. Run from the repository root:
+-- using LuaSocket instead of cosock. Runs from any directory:
 --   LUA_PATH=... LUA_CPATH=... lua tools/live_test.lua <tuyadevices.json> <host> [auto|interactive] [result.json]
 -- The Local Key is read from the export and never printed.
-package.path = "src/?.lua;" .. package.path
+local HERE = (arg and arg[0] or ""):match("^(.*)[/\\]") or "."
+package.path = HERE .. "/../drivers/tuya/ir-wifi-controller-v3_5/src/?.lua;" .. package.path
 
 local socket = require "socket"
 local json = require "json_compat"

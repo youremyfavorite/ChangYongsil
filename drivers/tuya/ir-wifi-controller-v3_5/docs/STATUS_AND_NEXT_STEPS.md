@@ -1,9 +1,9 @@
 # 현재 상태와 향후 계획
 
 - 기준일: 2026-12-13
-- 기준 스펙: [`tuya_ir_smartthings_edge_driver_spec_review.md`](../tuya_ir_smartthings_edge_driver_spec_review.md) v0.1
-- 작업 이력: [`WORK_LOG.md`](WORK_LOG.md) · 실측 근거: [`SPEC_GAPS.md`](../SPEC_GAPS.md)
-- 설계 문서: [`REPO_DESIGN.md`](REPO_DESIGN.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`FEATURES.md`](FEATURES.md)
+- 기준 스펙: [`tuya_ir_smartthings_edge_driver_spec_review.md`](tuya_ir_smartthings_edge_driver_spec_review.md) v0.1
+- 작업 이력: [`WORK_LOG.md`](WORK_LOG.md) · 실측 근거: [`SPEC_GAPS.md`](SPEC_GAPS.md)
+- 설계 문서: [`REPO_DESIGN.md`](../../../../docs/REPO_DESIGN.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`FEATURES.md`](FEATURES.md)
 
 ## 1. 요약
 
@@ -96,7 +96,7 @@
    - ~~오프라인 패키지 빌드~~ **완료:** `--build-only`로 15개 파일, 17.5 KB
      - 포함된 것은 `config.yml`, `src/`, `profiles/`뿐이고 `tuya-local/`은 들어가지 않음을 확인
      - 프로필 스키마 검증은 업로드할 때 서버에서 이뤄짐
-   - 남은 일 (사용자 계정 작업): 로그인 → 채널 생성 → Hub 등록 → `edge:drivers:package . --install`
+   - 남은 일 (사용자 계정 작업): 로그인 → 채널 생성 → Hub 등록 → `edge:drivers:package . --install` (이후 완료. 현재는 드라이버 디렉터리에서 실행)
 
 ### 5.1-b 차단 이슈: Hub 네트워크 위치 (2026-12-13 발견)
 - Hub V4가 통신사 모뎀에 직접 연결되어 있음(공인 IP `183.96.x.x`). 컨트롤러는 Wi-Fi 공유기 내부망(`172.30.1.x`)에 있음 → Hub에서 컨트롤러로 접속할 수 없음
@@ -142,8 +142,8 @@
 
 ### 5.4 운영·보안
 10. **DHCP 고정:** 공유기에서 컨트롤러 IP(172.30.1.79 / `d0:32:e7:xx:xx:xx`)를 고정 예약
-11. **클라우드 토큰 갱신 검토:** `tuya-local/tuyacreds.json`에는 클라우드 토큰과 계정 정보가 들어 있음. 공유된 적이 있다면 TuyaWizard로 갱신할 것
-12. **커밋 전 확인:** `.gitignore`가 `tuya-local/`을 제외하는지 확인 (현재 untracked 상태)
+11. **클라우드 토큰 갱신 검토:** `tuya-local/tuyacreds.json`에는 클라우드 토큰과 계정 정보가 들어 있음. 공유된 적이 있다면 TuyaWizard로 갱신할 것. 원본은 비공개 저장소 erebor(`smarthome/tuya/`)에 보관함
+12. ~~커밋 전 확인~~ **완료 (2026-12-13).** `.gitignore`가 `tuya-local/`을 제외함. 커밋 전에 비밀 값이 없는지 대조함
 
 ### 5.5 후속 확장 (선택)
 - **UDP discovery 자동 등록:** tcpdump로 브로드캐스트를 확인해야 함

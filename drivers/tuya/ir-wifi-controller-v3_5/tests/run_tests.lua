@@ -1,6 +1,9 @@
--- Off-hub unit tests. Run from the repository root with Lua 5.3:
---   lua tests/run_tests.lua   (Lua 5.3+; verified on 5.5.1)
-package.path = "src/?.lua;" .. package.path
+-- Off-hub unit tests (Lua 5.3+; verified on 5.5.1). Runs from any directory:
+--   lua drivers/tuya/ir-wifi-controller-v3_5/tests/run_tests.lua
+--   (or `lua tests/run_tests.lua` inside the driver directory)
+local HERE = (arg and arg[0] or ""):match("^(.*)[/\\]") or "."
+local ROOT = HERE .. "/.."
+package.path = ROOT .. "/src/?.lua;" .. package.path
 
 local json = require "json_compat"
 local aes = require "crypto.aes"
@@ -41,7 +44,7 @@ local function read(path)
   return s
 end
 
-local V = assert(json.decode(read("tests/vectors/crypto_vectors.json")), "vectors parse")
+local V = assert(json.decode(read(HERE .. "/vectors/crypto_vectors.json")), "vectors parse")
 
 ----------------------------------------------------------------------------
 test("sha256 vectors", function()
@@ -112,7 +115,7 @@ test("session key negotiation matches tinytuya", function()
 end)
 
 ----------------------------------------------------------------------------
-local SAMPLE = read("tests/vectors/learned_nec_sample.txt")
+local SAMPLE = read(HERE .. "/vectors/learned_nec_sample.txt")
 
 test("inspect real learned NEC code", function()
   local info = assert(ir.inspect_code(SAMPLE))

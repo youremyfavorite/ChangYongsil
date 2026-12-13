@@ -2,7 +2,7 @@
 
 - 기준일: 2026-12-13
 - 드라이버 버전: Hub 설치본 `2026-12-12T17:16:29` (packageKey `tuya-ir-wifi-controller`)
-- 관련 문서: [REPO_DESIGN.md](REPO_DESIGN.md) · [FEATURES.md](FEATURES.md) · [SPEC_GAPS.md](../SPEC_GAPS.md)
+- 관련 문서: [REPO_DESIGN.md](../../../../docs/REPO_DESIGN.md) · [FEATURES.md](FEATURES.md) · [SPEC_GAPS.md](SPEC_GAPS.md)
 
 ## 1. 시스템 구성
 

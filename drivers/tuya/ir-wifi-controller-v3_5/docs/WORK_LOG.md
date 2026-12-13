@@ -1,8 +1,8 @@
 # 작업 이력 — Tuya IR Wi-Fi Controller SmartThings Edge Driver
 
 - 기간: 2026-12-12 ~ 2026-12-13
-- 기준 문서: [`tuya_ir_smartthings_edge_driver_spec_review.md`](../tuya_ir_smartthings_edge_driver_spec_review.md) (스펙 검토서 v0.1)
-- 실측 결과 기록: [`SPEC_GAPS.md`](../SPEC_GAPS.md)
+- 기준 문서: [`tuya_ir_smartthings_edge_driver_spec_review.md`](tuya_ir_smartthings_edge_driver_spec_review.md) (스펙 검토서 v0.1)
+- 실측 결과 기록: [`SPEC_GAPS.md`](SPEC_GAPS.md)
 - 현재 상태와 향후 계획: [`STATUS_AND_NEXT_STEPS.md`](STATUS_AND_NEXT_STEPS.md)
 
 > 민감정보 취급: Local Key, Tuya 클라우드 토큰, 계정 정보는 이 문서와 로그에 기록하지 않았다. Device ID는 마스킹해서 적는다.
@@ -275,4 +275,15 @@ tinytuya 1.20.0 소스에서 다음 부분의 동작을 그대로 옮김.
 ## 13. 커밋 (2026-12-13)
 - 지금까지의 드라이버, 테스트, 도구, 문서를 Git에 첫 커밋함
 - `tuya-local/`(Local Key, 클라우드 토큰 포함)은 `.gitignore`로 제외함. 커밋 전에 민감 값이 포함되지 않았는지 검사함
+
+## 14. 디렉터리 재배치 (2026-12-13)
+- 레포를 여러 드라이버와 도구를 담는 구조로 바꿈 (`docs/REPO_DESIGN.md`)
+  - 드라이버: `drivers/tuya/ir-wifi-controller-v3_5/`
+    - 옮긴 것: `config.yml`, `profiles/`, `presentation/`, `src/`, `tests/`
+    - 드라이버 문서와 원 스펙은 `docs/`로 옮김
+  - 도구: 루트 `tools/`에 둠
+- 이 문서의 이전 절에 나오는 `src/...`, `tests/...` 경로는 드라이버 디렉터리 기준임
+- 테스트와 도구가 스크립트 위치를 기준으로 경로를 찾도록 고침. 어느 디렉터리에서 실행해도 19/19 통과함
+- `packageKey`는 그대로이므로 Hub에서는 같은 드라이버로 인식됨
+- 개인정보 원본(`tuya-local/`의 두 파일)은 비공개 저장소 erebor의 `smarthome/tuya/`에 커밋함
 

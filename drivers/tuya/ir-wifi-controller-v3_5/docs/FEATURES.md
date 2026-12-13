@@ -2,14 +2,14 @@
 
 - 기준일: 2026-12-13
 - 대상: Tuya Smart IR (LAN 3.5) Edge 드라이버
-- 관련 문서: [ARCHITECTURE.md](ARCHITECTURE.md) · [REPO_DESIGN.md](REPO_DESIGN.md) · [STATUS_AND_NEXT_STEPS.md](STATUS_AND_NEXT_STEPS.md)
+- 관련 문서: [ARCHITECTURE.md](ARCHITECTURE.md) · [REPO_DESIGN.md](../../../../docs/REPO_DESIGN.md) · [STATUS_AND_NEXT_STEPS.md](STATUS_AND_NEXT_STEPS.md)
 
 ## 범례
 
 | 표기 | 의미 |
 |---|---|
-| **U** | 단위 테스트 (`lua tests/run_tests.lua`, 괄호 안은 테스트 이름) |
-| **M** | Mac 실기 시험 (`tools/live_test.lua`, tinytuya 스크립트) |
+| **U** | 단위 테스트 (드라이버 디렉터리에서 `lua tests/run_tests.lua`, 괄호 안은 테스트 이름) |
+| **M** | Mac 실기 시험 (레포 루트의 `tools/live_test.lua`, tinytuya 스크립트) |
 | **H** | Hub 실기 시험 (logcat과 앱 확인) |
 | ✅ 통과 · ⏳ 미실시/확인 대기 · ➖ 해당 없음 | |
 | T0x | 원 스펙 §10의 테스트 ID |
