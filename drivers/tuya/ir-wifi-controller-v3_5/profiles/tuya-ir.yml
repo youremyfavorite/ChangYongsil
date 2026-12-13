@@ -1,0 +1,71 @@
+name: tuya-ir-controller.v1
+components:
+  - id: main
+    label: "학습"
+    capabilities:
+      - id: switch
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: learnKey
+    label: "고정 키 학습"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+metadata:
+  mnmn: SmartThingsCommunity
+  vid: ec4f5f36-8b2b-36ce-a738-e796604ae20a
+preferences:
+  - title: "Controller IP address"
+    name: ipAddress
+    description: "IPv4 address of the Tuya IR controller (reserve it in the router's DHCP settings)."
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "TCP port"
+    name: tcpPort
+    description: "Tuya LAN control port. Verified as 6668 for this controller."
+    required: false
+    preferenceType: integer
+    definition:
+      minimum: 1
+      maximum: 65535
+      default: 6668
+  - title: "Tuya Device ID"
+    name: deviceId
+    description: "Device ID of the IR hub (category wnykq) from the Tuya device export."
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Tuya Local Key"
+    name: localKey
+    description: "16-character Local Key of the IR hub. Never written to driver logs."
+    required: true
+    preferenceType: string
+    definition:
+      stringType: password
+      default: ""
+  - title: "학습 대상 리모컨"
+    name: learnRemote
+    description: "다음 학습 결과를 저장할 리모컨(대상 기기) 이름. 예: 프로젝터. 같은 이름의 리모컨 기기가 없으면 새로 만듭니다."
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "학습할 명령 이름"
+    name: learnCommand
+    description: "다음 학습 결과의 명령 이름. 예: 전원. 같은 이름이 이미 있으면 새 코드로 덮어씁니다. 비우면 '명령 N'으로 저장합니다."
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""

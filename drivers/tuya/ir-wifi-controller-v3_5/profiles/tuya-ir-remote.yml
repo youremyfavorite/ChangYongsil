@@ -1,0 +1,79 @@
+name: tuya-ir-remote.v1
+components:
+  - id: main
+    label: "명령"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: keypad
+    label: "방향키"
+    capabilities:
+      - id: keypadInput
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: power
+    label: "전원"
+    capabilities:
+      - id: momentary
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: volume
+    label: "볼륨"
+    capabilities:
+      - id: tvChannel
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: mute
+    label: "음소거"
+    capabilities:
+      - id: momentary
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: editTarget
+    label: "편집할 명령"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: editName
+    label: "새 이름"
+    capabilities:
+      - id: winterschool45697.irTextInput
+        version: 1
+    categories:
+      - name: RemoteController
+metadata:
+  mnmn: SmartThingsCommunity
+  vid: e33f81a4-4745-3f1f-9e26-5dfa15d5928e
+preferences:
+  - title: "이름 바꿀 명령"
+    name: renameFrom
+    description: "이름을 바꿀 명령의 현재 이름. 예: 명령 1"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "새 이름"
+    name: renameTo
+    description: "바꿀 이름. 두 칸을 모두 입력하면 적용됩니다. 예: 입력 전환"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "삭제할 명령 이름"
+    name: deleteCommand
+    description: "입력한 이름의 명령을 이 리모컨에서 삭제합니다. 삭제 후에는 이 칸을 비워 두세요."
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
