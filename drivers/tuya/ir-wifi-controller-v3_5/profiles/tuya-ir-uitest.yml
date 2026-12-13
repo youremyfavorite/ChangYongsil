@@ -1,0 +1,59 @@
+# UI prototype only (F16-F18 review). Commands are logged, never transmitted.
+name: tuya-ir-uitest.v1
+components:
+  - id: main
+    label: "방향키"
+    capabilities:
+      - id: keypadInput
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: volume
+    label: "볼륨 (stepper)"
+    capabilities:
+      - id: winterschool45697.irVolumeStep
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: mute
+    label: "음소거"
+    capabilities:
+      - id: momentary
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: volumeList
+    label: "볼륨 (목록)"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: learnKey
+    label: "고정 키 학습"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: editTarget
+    label: "편집할 명령"
+    capabilities:
+      - id: mode
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: editName
+    label: "새 이름"
+    capabilities:
+      - id: winterschool45697.irTextInput
+        version: 1
+    categories:
+      - name: RemoteController
+  - id: volumeTv
+    label: "볼륨 (+/- 버튼)"
+    capabilities:
+      - id: tvChannel
+        version: 1
+    categories:
+      - name: RemoteController

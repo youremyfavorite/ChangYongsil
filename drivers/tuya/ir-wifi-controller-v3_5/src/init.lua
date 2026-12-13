@@ -23,6 +23,7 @@ local Connection = require "tuya_connection"
 local ir = require "ir_handler"
 local store = require "command_store"
 local fixed = require "fixed_keys"
+local ui_test = require "ui_test"
 
 local HEARTBEAT_INTERVAL = 10
 local LEARN_TIMEOUT = 30
@@ -398,6 +399,7 @@ end
 
 -- Remote child: pick a command from the list.
 local function handle_set_mode(driver, device, command)
+  if ui_test.is_ui_test(device) then return ui_test.on_set_mode(device, command) end
   if not is_remote_child(device) then return end
   local parent = device:get_parent_device()
   if not parent then return end
@@ -423,6 +425,7 @@ local function handle_push(driver, device, command)
     return
   end
 
+  if ui_test.is_ui_test(device) then return ui_test.on_push(device, command) end
   local parent = device:get_parent_device()
   if not parent then return end
 
@@ -457,6 +460,12 @@ local function child_init(driver, device)
   local parent = device:get_parent_device()
   if not parent then return end
   local conn = parent:get_field(F_CONN)
+  if ui_test.is_ui_test(device) then
+    local names = {}
+    local remote = store.list_remotes(parent)[1]
+    if remote then names = store.command_names(parent, remote.id) end
+    return ui_test.init(device, names)
+  end
   if conn and conn.connected then device:online() else device:offline() end
   if is_remote_child(device) then
     publish_commands(parent, device)
@@ -522,13 +531,16 @@ local function device_info_changed(driver, device, event, args)
     device:set_field(F_RECONNECT_ATTEMPT, 0)
     connect(driver, device)
   end
+  if new.uiTest and not old.uiTest then ui_test.create(driver, device) end
 end
 
 local function device_removed(driver, device)
   if is_child(device) then
     local parent = device:get_parent_device()
     if not parent then return end
-    if is_remote_child(device) then
+    if ui_test.is_ui_test(device) then
+      log.info("UI test device removed")
+    elseif is_remote_child(device) then
       store.delete_remote(parent, device.parent_assigned_child_key)
       log.info(string.format("[%s] remote and its commands deleted", device.label))
     else
@@ -585,6 +597,25 @@ local driver = Driver("tuya-ir-wifi-controller", {
     },
     [capabilities.momentary.ID] = {
       [capabilities.momentary.commands.push.NAME] = handle_push,
+    },
+    [capabilities.keypadInput.ID] = {
+      [capabilities.keypadInput.commands.sendKey.NAME] = function(_, device, command)
+        ui_test.on_send_key(device, command)
+      end,
+    },
+    [capabilities.tvChannel.ID] = {
+      [capabilities.tvChannel.commands.channelUp.NAME] = function(_, device, command)
+        ui_test.on_channel(device, command)
+      end,
+      [capabilities.tvChannel.commands.channelDown.NAME] = function(_, device, command)
+        ui_test.on_channel(device, command)
+      end,
+    },
+    [ui_test.TEXT_CAP_ID] = {
+      setText = function(_, device, command) ui_test.on_set_text(device, command) end,
+    },
+    [ui_test.VOLUME_CAP_ID] = {
+      setStep = function(_, device, command) ui_test.on_set_step(device, command) end,
     },
   },
 })

@@ -90,3 +90,10 @@ preferences:
     definition:
       stringType: text
       default: ""
+  - title: "UI 시험 기기"
+    name: uiTest
+    description: "켜면 UI 시험용 기기를 만듭니다(신호를 보내지 않음). 시험이 끝나면 그 기기를 삭제하세요."
+    required: false
+    preferenceType: boolean
+    definition:
+      default: false
